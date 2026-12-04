@@ -26,7 +26,19 @@ config SOC_STM32F030XC
 	bool
 	select SOC_SERIES_STM32F0X
 
+config SOC_STM32F031X4
+	bool
+	select SOC_SERIES_STM32F0X
+
 config SOC_STM32F031X6
+	bool
+	select SOC_SERIES_STM32F0X
+
+config SOC_STM32F038XX
+	bool
+	select SOC_SERIES_STM32F0X
+
+config SOC_STM32F042X4
 	bool
 	select SOC_SERIES_STM32F0X
 
@@ -34,11 +46,39 @@ config SOC_STM32F042X6
 	bool
 	select SOC_SERIES_STM32F0X
 
+config SOC_STM32F048XX
+	bool
+	select SOC_SERIES_STM32F0X
+
+config SOC_STM32F051X4
+	bool
+	select SOC_SERIES_STM32F0X
+
+config SOC_STM32F051X6
+	bool
+	select SOC_SERIES_STM32F0X
+
 config SOC_STM32F051X8
 	bool
 	select SOC_SERIES_STM32F0X
 
+config SOC_STM32F058XX
+	bool
+	select SOC_SERIES_STM32F0X
+
+config SOC_STM32F070X6
+	bool
+	select SOC_SERIES_STM32F0X
+
 config SOC_STM32F070XB
+	bool
+	select SOC_SERIES_STM32F0X
+
+config SOC_STM32F071X8
+	bool
+	select SOC_SERIES_STM32F0X
+
+config SOC_STM32F071XB
 	bool
 	select SOC_SERIES_STM32F0X
 
@@ -47,6 +87,14 @@ config SOC_STM32F072X8
 	select SOC_SERIES_STM32F0X
 
 config SOC_STM32F072XB
+	bool
+	select SOC_SERIES_STM32F0X
+
+config SOC_STM32F078XX
+	bool
+	select SOC_SERIES_STM32F0X
+
+config SOC_STM32F091XB
 	bool
 	select SOC_SERIES_STM32F0X
 
@@ -63,11 +111,23 @@ config SOC
 	default "stm32f030x6" if SOC_STM32F030X6
 	default "stm32f030x8" if SOC_STM32F030X8
 	default "stm32f030xc" if SOC_STM32F030XC
+	default "stm32f031x4" if SOC_STM32F031X4
 	default "stm32f031x6" if SOC_STM32F031X6
+	default "stm32f038xx" if SOC_STM32F038XX
+	default "stm32f042x4" if SOC_STM32F042X4
 	default "stm32f042x6" if SOC_STM32F042X6
+	default "stm32f048xx" if SOC_STM32F048XX
+	default "stm32f051x4" if SOC_STM32F051X4
+	default "stm32f051x6" if SOC_STM32F051X6
 	default "stm32f051x8" if SOC_STM32F051X8
+	default "stm32f058xx" if SOC_STM32F058XX
+	default "stm32f070x6" if SOC_STM32F070X6
 	default "stm32f070xb" if SOC_STM32F070XB
+	default "stm32f071x8" if SOC_STM32F071X8
+	default "stm32f071xb" if SOC_STM32F071XB
 	default "stm32f072x8" if SOC_STM32F072X8
 	default "stm32f072xb" if SOC_STM32F072XB
+	default "stm32f078xx" if SOC_STM32F078XX
+	default "stm32f091xb" if SOC_STM32F091XB
 	default "stm32f091xc" if SOC_STM32F091XC
 	default "stm32f098xx" if SOC_STM32F098XX

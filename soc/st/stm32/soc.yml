@@ -26,12 +26,24 @@ family:
     - name: stm32f030x6
     - name: stm32f030x8
     - name: stm32f030xc
+    - name: stm32f031x4
     - name: stm32f031x6
+    - name: stm32f038xx
+    - name: stm32f042x4
     - name: stm32f042x6
+    - name: stm32f048xx
+    - name: stm32f051x4
+    - name: stm32f051x6
     - name: stm32f051x8
+    - name: stm32f058xx
+    - name: stm32f070x6
     - name: stm32f070xb
+    - name: stm32f071x8
+    - name: stm32f071xb
     - name: stm32f072x8
     - name: stm32f072xb
+    - name: stm32f078xx
+    - name: stm32f091xb
     - name: stm32f091xc
     - name: stm32f098xx
   - name: stm32f1x

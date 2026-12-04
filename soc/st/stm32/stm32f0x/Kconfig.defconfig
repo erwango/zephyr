@@ -8,10 +8,20 @@
 if SOC_SERIES_STM32F0X
 
 # STM32F030x4 must be exposed as STM32F030x6 at HAL level.
+# STM32F031x4 must be exposed as STM32F031x6 at HAL level.
+# STM32F042x4 must be exposed as STM32F042x6 at HAL level.
+# STM32F051x4 and STM32F051x6 must be exposed as STM32F051x8 at HAL level.
+# STM32F071x8 must be exposed as STM32F071xB at HAL level.
 # STM32F072x8 must be exposed as STM32F072xB at HAL level.
+# STM32F091xB must be exposed as STM32F091xC at HAL level.
 configdefault STM32CUBE_SOC_NAME_OVERRIDE
 	default "STM32F030x6" if SOC_STM32F030X4
+	default "STM32F031x6" if SOC_STM32F031X4
+	default "STM32F042x6" if SOC_STM32F042X4
+	default "STM32F051x8" if SOC_STM32F051X4 || SOC_STM32F051X6
+	default "STM32F071xB" if SOC_STM32F071X8
 	default "STM32F072xB" if SOC_STM32F072X8
+	default "STM32F091xC" if SOC_STM32F091XB
 
 config SRAM_VECTOR_TABLE
 	default y
