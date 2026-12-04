@@ -29,6 +29,10 @@ config SOC_STM32H730XXQ
 	bool
 	select SOC_SERIES_STM32H7X
 
+config SOC_STM32H733XX
+	bool
+	select SOC_SERIES_STM32H7X
+
 config SOC_STM32H735XX
 	bool
 	select SOC_SERIES_STM32H7X
@@ -116,6 +120,7 @@ config SOC
 	default "stm32h725xx" if SOC_STM32H725XX
 	default "stm32h730xx" if SOC_STM32H730XX
 	default "stm32h730xxq" if SOC_STM32H730XXQ
+	default "stm32h733xx" if SOC_STM32H733XX
 	default "stm32h735xx" if SOC_STM32H735XX
 	default "stm32h742xx" if SOC_STM32H742XX
 	default "stm32h743xx" if SOC_STM32H743XX

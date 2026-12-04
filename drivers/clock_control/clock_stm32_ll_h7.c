@@ -138,6 +138,7 @@
 #elif defined(CONFIG_SOC_STM32H723XX) ||\
 	  defined(CONFIG_SOC_STM32H725XX) ||\
 	  defined(CONFIG_SOC_STM32H730XX) || defined(CONFIG_SOC_STM32H730XXQ) ||\
+	  defined(CONFIG_SOC_STM32H733XX) ||\
 	  defined(CONFIG_SOC_STM32H735XX)
 /* All h7 SoC with maximum 550MHz SYSCLK */
 #define SYSCLK_FREQ_MAX		550000000UL
