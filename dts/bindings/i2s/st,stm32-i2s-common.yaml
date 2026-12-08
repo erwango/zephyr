@@ -3,7 +3,7 @@
 
 # Common fields for STM32 I2S peripherals.
 
-include: [i2s-controller.yaml, pinctrl-device.yaml]
+include: [i2s-controller.yaml, pinctrl-device.yaml, "st,stm32-cm-kernel-clock.yaml"]
 
 properties:
   reg:

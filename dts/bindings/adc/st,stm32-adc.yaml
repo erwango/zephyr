@@ -7,7 +7,7 @@ description: STM32 ADC
 
 compatible: "st,stm32-adc"
 
-include: [adc-controller.yaml, pinctrl-device.yaml]
+include: [adc-controller.yaml, pinctrl-device.yaml, "st,stm32-cm-kernel-clock.yaml"]
 
 properties:
   reg:
@@ -17,7 +17,6 @@ properties:
     required: true
 
   clock-names:
-    required: true
     enum:
       - "adcx"
       - "adc_ker"

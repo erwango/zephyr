@@ -9,6 +9,7 @@ compatible: "st,stm32-rtc"
 include:
   - rtc.yaml
   - rtc-device.yaml
+  - st,stm32-cm-kernel-clock.yaml
 
 properties:
   reg:

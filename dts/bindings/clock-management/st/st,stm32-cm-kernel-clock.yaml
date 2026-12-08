@@ -1,0 +1,32 @@
+# Copyright (c) 2026 STMicroelectronics
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Optional kernel (domain) clock source selection, kept separate from the
+  "clocks" property.
+
+  "clocks" describes the bus clock gate: fixed SoC topology, set once in the
+  SoC devicetree and never expected to change. "kernel-clocks" describes
+  which upstream clock feeds this peripheral's functional (kernel) clock
+  path: board configuration, meant to be overridden on its own, without
+  repeating the bus clock entry.
+
+    /* SoC devicetree: bus gate and a reasonable kernel clock default */
+    usart3: serial@... {
+            clocks = <&apb1l 18>;
+            kernel-clocks = <&usart3sel STM32_USART_SRC_PCLK>;
+    };
+
+    /* board overlay: only the configurable part changes */
+    &usart3 {
+            kernel-clocks = <&usart3sel STM32_USART_SRC_HSI>;
+    };
+
+properties:
+  kernel-clocks:
+    type: phandle-array
+    specifier-space: clock
+    description: |
+      Kernel (domain) clock source for this peripheral, as a phandle to a
+      clock-management clock node followed by that node's configuration
+      cells (e.g. a multiplexer selection).

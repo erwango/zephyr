@@ -6,7 +6,7 @@ description: |
 
 compatible: "st,stm32-fdcan"
 
-include: ["bosch,m_can-base.yaml", "pinctrl-device.yaml"]
+include: ["bosch,m_can-base.yaml", "pinctrl-device.yaml", "st,stm32-cm-kernel-clock.yaml"]
 
 properties:
   clocks:

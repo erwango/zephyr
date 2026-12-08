@@ -5,7 +5,7 @@ description: STM32 USB controller
 
 compatible: "st,stm32-usb"
 
-include: [usb-ep.yaml, pinctrl-device.yaml]
+include: [usb-ep.yaml, pinctrl-device.yaml, "st,stm32-cm-kernel-clock.yaml"]
 
 properties:
   reg:

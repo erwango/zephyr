@@ -2,7 +2,7 @@ description: STM32 SDMMC Host Controller
 
 compatible: "st,stm32-sdmmc"
 
-include: [sdhc.yaml, pinctrl-device.yaml, reset-device.yaml]
+include: [sdhc.yaml, pinctrl-device.yaml, reset-device.yaml, "st,stm32-cm-kernel-clock.yaml"]
 
 properties:
   disk-name:
