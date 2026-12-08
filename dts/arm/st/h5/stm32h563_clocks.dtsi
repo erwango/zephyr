@@ -1,0 +1,24 @@
+/*
+ * Copyright (c) 2026 STMicroelectronics
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#include <st/h5/stm32h562_clocks.dtsi>
+
+&sdmmc2 {
+	clocks = <&ahb4 12>,
+		 <&sdmmc2sel STM32_SDMMC_SRC_PLL1Q>;
+};
+
+&mac {
+	clocks = <&ahb1 19>,
+		 <&ahb1 20>,
+		 <&ahb1 21>,
+		 <&pll1_q>;
+};
+
+&fdcan2 {
+	clocks = <&apb1h 9>,
+		 <&fdcansel STM32_FDCAN_SRC_HSE>;
+};

@@ -1,0 +1,173 @@
+/*
+ * Copyright (c) 2026 STMicroelectronics
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#include <st/h5/stm32h5_clocks.dtsi>
+
+&gpioe {
+	clocks = <&ahb2 4>;
+};
+
+&gpiof {
+	clocks = <&ahb2 5>;
+};
+
+&gpiog {
+	clocks = <&ahb2 6>;
+};
+
+&gpioi {
+	clocks = <&ahb2 8>;
+};
+
+&lptim3 {
+	clocks = <&apb3 12>;
+};
+
+&lptim4 {
+	clocks = <&apb3 13>;
+};
+
+&lptim5 {
+	clocks = <&apb3 14>;
+};
+
+&lptim6 {
+	clocks = <&apb3 15>;
+};
+
+&sai1 {
+	clocks = <&apb2 21>,
+		 <&sai1sel STM32_SAI_SRC_PLL1Q>;
+};
+
+&sai2 {
+	clocks = <&apb2 22>,
+		 <&sai2sel STM32_SAI_SRC_PLL1Q>;
+};
+
+&uart4 {
+	clocks = <&apb1l 19>;
+};
+
+&uart5 {
+	clocks = <&apb1l 20>;
+};
+
+&uart7 {
+	clocks = <&apb1l 30>;
+};
+
+&uart8 {
+	clocks = <&apb1l 31>;
+};
+
+&uart9 {
+	clocks = <&apb1h 0>;
+};
+
+&usart6 {
+	clocks = <&apb1l 25>;
+};
+
+&usart10 {
+	clocks = <&apb1l 26>;
+};
+
+&usart11 {
+	clocks = <&apb1l 27>;
+};
+
+&uart12 {
+	clocks = <&apb1h 1>;
+};
+
+&i2c3 {
+	clocks = <&apb3 7>;
+};
+
+&i2c4 {
+	clocks = <&apb3 8>;
+};
+
+&spi4 {
+	clocks = <&apb2 19>;
+};
+
+&spi5 {
+	clocks = <&apb3 5>;
+};
+
+&spi6 {
+	clocks = <&apb2 20>;
+};
+
+&xspi1 {
+	clocks = <&ahb4 20>,
+		 <&octospi1sel STM32_OCTOSPI_SRC_PLL1Q>;
+};
+
+&adc2 {
+	clocks = <&ahb2 10>,
+		 <&adcdacsel STM32_ADCDAC_SRC_HCLK>;
+};
+
+&timers4 {
+	clocks = <&apb1l 2>,
+		 <&timpclk1>;
+};
+
+&timers5 {
+	clocks = <&apb1l 3>,
+		 <&timpclk1>;
+};
+
+&timers8 {
+	clocks = <&apb2 13>,
+		 <&timpclk2>;
+};
+
+&timers12 {
+	clocks = <&apb1l 6>,
+		 <&timpclk1>;
+};
+
+&timers13 {
+	clocks = <&apb1l 7>,
+		 <&timpclk1>;
+};
+
+&timers14 {
+	clocks = <&apb1l 8>,
+		 <&timpclk1>;
+};
+
+&timers15 {
+	clocks = <&apb2 16>,
+		 <&timpclk2>;
+};
+
+&timers16 {
+	clocks = <&apb2 17>,
+		 <&timpclk2>;
+};
+
+&timers17 {
+	clocks = <&apb2 18>,
+		 <&timpclk2>;
+};
+
+&sdmmc1 {
+	clocks = <&ahb4 11>,
+		 <&sdmmc1sel STM32_SDMMC_SRC_PLL1Q>;
+};
+
+&fmc {
+	clocks = <&ahb4 16>;
+};
+
+&vrefbuf {
+	clocks = <&apb3 20>;
+};

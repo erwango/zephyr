@@ -1,0 +1,987 @@
+/*
+ * Copyright (c) 2026 STMicroelectronics
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
+ * STM32H5 clock tree, described with the clock management framework.
+ *
+ * Covers the STM32H52x/H53x/H56x/H57x RCC (RM0481), which have three PLLs.
+ * STM32H503 (no PLL3, different kernel clock multiplexer inputs) is not
+ * covered.
+ *
+ * All RCC clock blocks are nodes under /clocks:
+ *   - oscillators, PLLs and the system clock are configured from the
+ *     "clocks" property of &rcc, using phandles and cells:
+ *       &rcc { clocks = <&pll1 STM32_PLL_SRC_HSE 2 120 0 2 4 2>,
+ *                       <&sysclk STM32_SYSCLK_SRC_PLL1 1 2 1 2>; };
+ *   - peripherals reference their bus clock enable register and bit, then
+ *     their kernel clock multiplexer and source:
+ *       &usart3 { clocks = <&apb1l 18>, <&usart3sel STM32_USART_SRC_HSI>; };
+ *
+ * Including this file replaces the legacy clock_control nodes and
+ * peripheral "clocks" properties of stm32h5.dtsi.
+ */
+
+#include <zephyr/dt-bindings/clock-management/stm32h5_clocks.h>
+
+/delete-node/ &clk_hse;
+/delete-node/ &clk_hsi;
+/delete-node/ &clk_hsi48;
+/delete-node/ &clk_csi;
+/delete-node/ &clk_lse;
+/delete-node/ &clk_lsi;
+/delete-node/ &pll1;
+/delete-node/ &pll2;
+/delete-node/ &pll3;
+
+/ {
+	clocks {
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges;
+
+		clk_none: clk-none {
+			compatible = "fixed-clock";
+			#clock-cells = <0>;
+			clock-frequency = <0>;
+		};
+
+		/* AUDIOCLK pin (I2S_CKIN). Boards set its frequency when used. */
+		audioclk: audioclk {
+			compatible = "fixed-clock";
+			#clock-cells = <0>;
+			clock-frequency = <0>;
+		};
+
+		/* Oscillators */
+
+		/* RCC_CR */
+		rcc_cr: cr@44020c00 {
+			compatible = "st,stm32-cm-reg";
+			reg = <0x44020c00 0x4>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			/* HSION, HSIRDY, HSIDIV */
+			clk_hsi: clk-hsi@0 {
+				compatible = "st,stm32-cm-hsi";
+				reg = <0>;
+				ready-bit = <1>;
+				div-offset = <3>;
+				clock-frequency = <DT_FREQ_M(64)>;
+				#clock-cells = <1>;
+			};
+
+			/* CSION, CSIRDY */
+			clk_csi: clk-csi@8 {
+				compatible = "st,stm32-cm-osc";
+				reg = <8>;
+				ready-bit = <9>;
+				clock-frequency = <DT_FREQ_M(4)>;
+				#clock-cells = <0>;
+			};
+
+			/* HSI48ON, HSI48RDY */
+			clk_hsi48: clk-hsi48@c {
+				compatible = "st,stm32-cm-osc";
+				reg = <12>;
+				ready-bit = <13>;
+				clock-frequency = <DT_FREQ_M(48)>;
+				#clock-cells = <0>;
+			};
+
+			/* HSEON, HSERDY, HSEBYP. Boards set the frequency and enable it. */
+			clk_hse: clk-hse@10 {
+				compatible = "st,stm32-cm-osc";
+				reg = <16>;
+				ready-bit = <17>;
+				bypass-bit = <18>;
+				clock-frequency = <0>;
+				#clock-cells = <0>;
+				status = "disabled";
+			};
+		};
+
+		/* RCC_BDCR */
+		rcc_bdcr: bdcr@44020cf0 {
+			compatible = "st,stm32-cm-reg";
+			reg = <0x44020cf0 0x4>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			/* LSEON, LSERDY, LSEBYP, LSEDRV. Boards enable it. */
+			clk_lse: clk-lse@0 {
+				compatible = "st,stm32-cm-osc";
+				reg = <0>;
+				ready-bit = <1>;
+				bypass-bit = <2>;
+				drive-offset = <3>;
+				driving-capability = <2>;
+				clock-frequency = <32768>;
+				#clock-cells = <0>;
+				status = "disabled";
+			};
+
+			/* RTCSEL */
+			rtcsel: rtcsel@8 {
+				compatible = "st,stm32-cm-mux";
+				reg = <8>;
+				width = <2>;
+				input-sources = <&clk_none &clk_lse &clk_lsi &rtcpre>;
+				#clock-cells = <1>;
+			};
+
+			/* LSION, LSIRDY */
+			clk_lsi: clk-lsi@1a {
+				compatible = "st,stm32-cm-osc";
+				reg = <26>;
+				ready-bit = <27>;
+				clock-frequency = <DT_FREQ_K(32)>;
+				#clock-cells = <0>;
+			};
+		};
+
+		csi_div122: csi-div122 {
+			compatible = "fixed-factor-clock";
+			clocks = <&clk_csi>;
+			clock-div = <122>;
+			clock-mult = <1>;
+			#clock-cells = <0>;
+		};
+
+		/* PLLs */
+
+		pll1: pll1@44020c28 {
+			compatible = "st,stm32h5-cm-pll";
+			/* RCC_PLL1CFGR, RCC_PLL1DIVR, RCC_PLL1FRACR */
+			reg = <0x44020c28 0x4>, <0x44020c34 0x4>, <0x44020c38 0x4>;
+			enable-bit = <24>;
+			input-sources = <&clk_none &clk_hsi &clk_csi &clk_hse>;
+			#clock-cells = <7>;
+
+			pll1_p: pll1-p {
+				compatible = "st,stm32-cm-pll-output";
+				pll-output = "p";
+				#clock-cells = <0>;
+			};
+
+			pll1_q: pll1-q {
+				compatible = "st,stm32-cm-pll-output";
+				pll-output = "q";
+				#clock-cells = <0>;
+			};
+
+			pll1_r: pll1-r {
+				compatible = "st,stm32-cm-pll-output";
+				pll-output = "r";
+				#clock-cells = <0>;
+			};
+		};
+
+		pll2: pll2@44020c2c {
+			compatible = "st,stm32h5-cm-pll";
+			/* RCC_PLL2CFGR, RCC_PLL2DIVR, RCC_PLL2FRACR */
+			reg = <0x44020c2c 0x4>, <0x44020c3c 0x4>, <0x44020c40 0x4>;
+			enable-bit = <26>;
+			input-sources = <&clk_none &clk_hsi &clk_csi &clk_hse>;
+			#clock-cells = <7>;
+
+			pll2_p: pll2-p {
+				compatible = "st,stm32-cm-pll-output";
+				pll-output = "p";
+				#clock-cells = <0>;
+			};
+
+			pll2_q: pll2-q {
+				compatible = "st,stm32-cm-pll-output";
+				pll-output = "q";
+				#clock-cells = <0>;
+			};
+
+			pll2_r: pll2-r {
+				compatible = "st,stm32-cm-pll-output";
+				pll-output = "r";
+				#clock-cells = <0>;
+			};
+		};
+
+		pll3: pll3@44020c30 {
+			compatible = "st,stm32h5-cm-pll";
+			/* RCC_PLL3CFGR, RCC_PLL3DIVR, RCC_PLL3FRACR */
+			reg = <0x44020c30 0x4>, <0x44020c44 0x4>, <0x44020c48 0x4>;
+			enable-bit = <28>;
+			input-sources = <&clk_none &clk_hsi &clk_csi &clk_hse>;
+			#clock-cells = <7>;
+
+			pll3_p: pll3-p {
+				compatible = "st,stm32-cm-pll-output";
+				pll-output = "p";
+				#clock-cells = <0>;
+			};
+
+			pll3_q: pll3-q {
+				compatible = "st,stm32-cm-pll-output";
+				pll-output = "q";
+				#clock-cells = <0>;
+			};
+
+			pll3_r: pll3-r {
+				compatible = "st,stm32-cm-pll-output";
+				pll-output = "r";
+				#clock-cells = <0>;
+			};
+		};
+
+		/* System clock, bus prescalers */
+
+		sysclk: sysclk@44020c20 {
+			compatible = "st,stm32h5-cm-sysclk";
+			/* RCC_CFGR2 (HPRE, PPRE1, PPRE2, PPRE3), RCC_CFGR1 (SW) */
+			reg = <0x44020c20 0x4>, <0x44020c1c 0x4>;
+			input-sources = <&clk_hsi &clk_csi &clk_hse &pll1_p>;
+			#clock-cells = <5>;
+
+			sys_ck: sys-ck {
+				compatible = "st,stm32-cm-bus-output";
+				bus = "sysclk";
+				#clock-cells = <0>;
+			};
+
+			hclk: hclk {
+				compatible = "st,stm32-cm-bus-output";
+				bus = "hclk";
+				#clock-cells = <0>;
+			};
+
+			pclk1: pclk1 {
+				compatible = "st,stm32-cm-bus-output";
+				bus = "pclk1";
+				#clock-cells = <0>;
+			};
+
+			pclk2: pclk2 {
+				compatible = "st,stm32-cm-bus-output";
+				bus = "pclk2";
+				#clock-cells = <0>;
+			};
+
+			pclk3: pclk3 {
+				compatible = "st,stm32-cm-bus-output";
+				bus = "pclk3";
+				#clock-cells = <0>;
+			};
+
+			timpclk1: timpclk1 {
+				compatible = "st,stm32-cm-bus-output";
+				bus = "timpclk1";
+				#clock-cells = <0>;
+			};
+
+			timpclk2: timpclk2 {
+				compatible = "st,stm32-cm-bus-output";
+				bus = "timpclk2";
+				#clock-cells = <0>;
+			};
+		};
+
+		hclk_div8: hclk-div8 {
+			compatible = "fixed-factor-clock";
+			clocks = <&hclk>;
+			clock-div = <8>;
+			clock-mult = <1>;
+			#clock-cells = <0>;
+		};
+
+		/* RCC_CFGR1 */
+		rcc_cfgr1: cfgr1@44020c1c {
+			compatible = "st,stm32-cm-reg";
+			reg = <0x44020c1c 0x4>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			/* RTCPRE: HSE divider for RTC */
+			rtcpre: rtcpre@8 {
+				compatible = "st,stm32-cm-div";
+				reg = <8>;
+				width = <6>;
+				input = <&clk_hse>;
+				#clock-cells = <1>;
+			};
+		};
+
+		/* Bus clock enable registers. Cell: enable bit position. */
+
+		/* RCC_AHB1ENR */
+		ahb1: ahb1@44020c88 {
+			compatible = "st,stm32-cm-gate-bank";
+			reg = <0x44020c88 0x4>;
+			input = <&hclk>;
+			#clock-cells = <1>;
+		};
+
+		/* RCC_AHB2ENR */
+		ahb2: ahb2@44020c8c {
+			compatible = "st,stm32-cm-gate-bank";
+			reg = <0x44020c8c 0x4>;
+			input = <&hclk>;
+			#clock-cells = <1>;
+		};
+
+		/* RCC_AHB4ENR */
+		ahb4: ahb4@44020c94 {
+			compatible = "st,stm32-cm-gate-bank";
+			reg = <0x44020c94 0x4>;
+			input = <&hclk>;
+			#clock-cells = <1>;
+		};
+
+		/* RCC_APB1LENR */
+		apb1l: apb1l@44020c9c {
+			compatible = "st,stm32-cm-gate-bank";
+			reg = <0x44020c9c 0x4>;
+			input = <&pclk1>;
+			#clock-cells = <1>;
+		};
+
+		/* RCC_APB1HENR */
+		apb1h: apb1h@44020ca0 {
+			compatible = "st,stm32-cm-gate-bank";
+			reg = <0x44020ca0 0x4>;
+			input = <&pclk1>;
+			#clock-cells = <1>;
+		};
+
+		/* RCC_APB2ENR */
+		apb2: apb2@44020ca4 {
+			compatible = "st,stm32-cm-gate-bank";
+			reg = <0x44020ca4 0x4>;
+			input = <&pclk2>;
+			#clock-cells = <1>;
+		};
+
+		/* RCC_APB3ENR */
+		apb3: apb3@44020ca8 {
+			compatible = "st,stm32-cm-gate-bank";
+			reg = <0x44020ca8 0x4>;
+			input = <&pclk3>;
+			#clock-cells = <1>;
+		};
+
+		/* Kernel clock multiplexers. Cell: source index (STM32_xxx_SRC_*). */
+
+		/* RCC_CCIPR1 */
+		rcc_ccipr1: ccipr1@44020cd8 {
+			compatible = "st,stm32-cm-reg";
+			reg = <0x44020cd8 0x4>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			/* USART1SEL */
+			usart1sel: usart1sel@0 {
+				compatible = "st,stm32-cm-mux";
+				reg = <0>;
+				width = <3>;
+				input-sources = <&pclk2 &pll2_q &pll3_q &clk_hsi &clk_csi &clk_lse>;
+				#clock-cells = <1>;
+			};
+
+			/* USART2SEL */
+			usart2sel: usart2sel@3 {
+				compatible = "st,stm32-cm-mux";
+				reg = <3>;
+				width = <3>;
+				input-sources = <&pclk1 &pll2_q &pll3_q &clk_hsi &clk_csi &clk_lse>;
+				#clock-cells = <1>;
+			};
+
+			/* USART3SEL */
+			usart3sel: usart3sel@6 {
+				compatible = "st,stm32-cm-mux";
+				reg = <6>;
+				width = <3>;
+				input-sources = <&pclk1 &pll2_q &pll3_q &clk_hsi &clk_csi &clk_lse>;
+				#clock-cells = <1>;
+			};
+
+			/* UART4SEL */
+			uart4sel: uart4sel@9 {
+				compatible = "st,stm32-cm-mux";
+				reg = <9>;
+				width = <3>;
+				input-sources = <&pclk1 &pll2_q &pll3_q &clk_hsi &clk_csi &clk_lse>;
+				#clock-cells = <1>;
+			};
+
+			/* UART5SEL */
+			uart5sel: uart5sel@c {
+				compatible = "st,stm32-cm-mux";
+				reg = <12>;
+				width = <3>;
+				input-sources = <&pclk1 &pll2_q &pll3_q &clk_hsi &clk_csi &clk_lse>;
+				#clock-cells = <1>;
+			};
+
+			/* USART6SEL */
+			usart6sel: usart6sel@f {
+				compatible = "st,stm32-cm-mux";
+				reg = <15>;
+				width = <3>;
+				input-sources = <&pclk1 &pll2_q &pll3_q &clk_hsi &clk_csi &clk_lse>;
+				#clock-cells = <1>;
+			};
+
+			/* UART7SEL */
+			uart7sel: uart7sel@12 {
+				compatible = "st,stm32-cm-mux";
+				reg = <18>;
+				width = <3>;
+				input-sources = <&pclk1 &pll2_q &pll3_q &clk_hsi &clk_csi &clk_lse>;
+				#clock-cells = <1>;
+			};
+
+			/* UART8SEL */
+			uart8sel: uart8sel@15 {
+				compatible = "st,stm32-cm-mux";
+				reg = <21>;
+				width = <3>;
+				input-sources = <&pclk1 &pll2_q &pll3_q &clk_hsi &clk_csi &clk_lse>;
+				#clock-cells = <1>;
+			};
+
+			/* UART9SEL */
+			uart9sel: uart9sel@18 {
+				compatible = "st,stm32-cm-mux";
+				reg = <24>;
+				width = <3>;
+				input-sources = <&pclk1 &pll2_q &pll3_q &clk_hsi &clk_csi &clk_lse>;
+				#clock-cells = <1>;
+			};
+
+			/* USART10SEL */
+			usart10sel: usart10sel@1b {
+				compatible = "st,stm32-cm-mux";
+				reg = <27>;
+				width = <3>;
+				input-sources = <&pclk1 &pll2_q &pll3_q &clk_hsi &clk_csi &clk_lse>;
+				#clock-cells = <1>;
+			};
+		};
+
+		/* RCC_CCIPR2 */
+		rcc_ccipr2: ccipr2@44020cdc {
+			compatible = "st,stm32-cm-reg";
+			reg = <0x44020cdc 0x4>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			/* USART11SEL */
+			usart11sel: usart11sel@0 {
+				compatible = "st,stm32-cm-mux";
+				reg = <0>;
+				width = <3>;
+				input-sources = <&pclk1 &pll2_q &pll3_q &clk_hsi &clk_csi &clk_lse>;
+				#clock-cells = <1>;
+			};
+
+			/* UART12SEL */
+			uart12sel: uart12sel@4 {
+				compatible = "st,stm32-cm-mux";
+				reg = <4>;
+				width = <3>;
+				input-sources = <&pclk1 &pll2_q &pll3_q &clk_hsi &clk_csi &clk_lse>;
+				#clock-cells = <1>;
+			};
+
+			/* LPTIM1SEL */
+			lptim1sel: lptim1sel@8 {
+				compatible = "st,stm32-cm-mux";
+				reg = <8>;
+				width = <3>;
+				input-sources = <&pclk3 &pll2_p &pll3_r &clk_lse &clk_lsi &per_ck>;
+				#clock-cells = <1>;
+			};
+
+			/* LPTIM2SEL */
+			lptim2sel: lptim2sel@c {
+				compatible = "st,stm32-cm-mux";
+				reg = <12>;
+				width = <3>;
+				input-sources = <&pclk1 &pll2_p &pll3_r &clk_lse &clk_lsi &per_ck>;
+				#clock-cells = <1>;
+			};
+
+			/* LPTIM3SEL */
+			lptim3sel: lptim3sel@10 {
+				compatible = "st,stm32-cm-mux";
+				reg = <16>;
+				width = <3>;
+				input-sources = <&pclk3 &pll2_p &pll3_r &clk_lse &clk_lsi &per_ck>;
+				#clock-cells = <1>;
+			};
+
+			/* LPTIM4SEL */
+			lptim4sel: lptim4sel@14 {
+				compatible = "st,stm32-cm-mux";
+				reg = <20>;
+				width = <3>;
+				input-sources = <&pclk3 &pll2_p &pll3_r &clk_lse &clk_lsi &per_ck>;
+				#clock-cells = <1>;
+			};
+
+			/* LPTIM5SEL */
+			lptim5sel: lptim5sel@18 {
+				compatible = "st,stm32-cm-mux";
+				reg = <24>;
+				width = <3>;
+				input-sources = <&pclk3 &pll2_p &pll3_r &clk_lse &clk_lsi &per_ck>;
+				#clock-cells = <1>;
+			};
+
+			/* LPTIM6SEL */
+			lptim6sel: lptim6sel@1c {
+				compatible = "st,stm32-cm-mux";
+				reg = <28>;
+				width = <3>;
+				input-sources = <&pclk3 &pll2_p &pll3_r &clk_lse &clk_lsi &per_ck>;
+				#clock-cells = <1>;
+			};
+		};
+
+		/* RCC_CCIPR3 */
+		rcc_ccipr3: ccipr3@44020ce0 {
+			compatible = "st,stm32-cm-reg";
+			reg = <0x44020ce0 0x4>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			/* SPI1SEL */
+			spi1sel: spi1sel@0 {
+				compatible = "st,stm32-cm-mux";
+				reg = <0>;
+				width = <3>;
+				input-sources = <&pll1_q &pll2_p &pll3_p &audioclk &per_ck>;
+				#clock-cells = <1>;
+			};
+
+			/* SPI2SEL */
+			spi2sel: spi2sel@3 {
+				compatible = "st,stm32-cm-mux";
+				reg = <3>;
+				width = <3>;
+				input-sources = <&pll1_q &pll2_p &pll3_p &audioclk &per_ck>;
+				#clock-cells = <1>;
+			};
+
+			/* SPI3SEL */
+			spi3sel: spi3sel@6 {
+				compatible = "st,stm32-cm-mux";
+				reg = <6>;
+				width = <3>;
+				input-sources = <&pll1_q &pll2_p &pll3_p &audioclk &per_ck>;
+				#clock-cells = <1>;
+			};
+
+			/* SPI4SEL */
+			spi4sel: spi4sel@9 {
+				compatible = "st,stm32-cm-mux";
+				reg = <9>;
+				width = <3>;
+				input-sources = <&pclk2 &pll2_q &pll3_q &clk_hsi &clk_csi &clk_hse>;
+				#clock-cells = <1>;
+			};
+
+			/* SPI5SEL */
+			spi5sel: spi5sel@c {
+				compatible = "st,stm32-cm-mux";
+				reg = <12>;
+				width = <3>;
+				input-sources = <&pclk3 &pll2_q &pll3_q &clk_hsi &clk_csi &clk_hse>;
+				#clock-cells = <1>;
+			};
+
+			/* SPI6SEL */
+			spi6sel: spi6sel@f {
+				compatible = "st,stm32-cm-mux";
+				reg = <15>;
+				width = <3>;
+				input-sources = <&pclk2 &pll2_q &pll3_q &clk_hsi &clk_csi &clk_hse>;
+				#clock-cells = <1>;
+			};
+
+			/* LPUART1SEL */
+			lpuart1sel: lpuart1sel@18 {
+				compatible = "st,stm32-cm-mux";
+				reg = <24>;
+				width = <3>;
+				input-sources = <&pclk3 &pll2_q &pll3_q &clk_hsi &clk_csi &clk_lse>;
+				#clock-cells = <1>;
+			};
+		};
+
+		/* RCC_CCIPR4 */
+		rcc_ccipr4: ccipr4@44020ce4 {
+			compatible = "st,stm32-cm-reg";
+			reg = <0x44020ce4 0x4>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			/* OCTOSPI1SEL */
+			octospi1sel: octospi1sel@0 {
+				compatible = "st,stm32-cm-mux";
+				reg = <0>;
+				width = <2>;
+				input-sources = <&hclk &pll1_q &pll2_r &per_ck>;
+				#clock-cells = <1>;
+			};
+
+			/* SYSTICKSEL */
+			systicksel: systicksel@2 {
+				compatible = "st,stm32-cm-mux";
+				reg = <2>;
+				width = <2>;
+				input-sources = <&hclk_div8 &clk_lsi &clk_lse>;
+				#clock-cells = <1>;
+			};
+
+			/* USBSEL */
+			usbsel: usbsel@4 {
+				compatible = "st,stm32-cm-mux";
+				reg = <4>;
+				width = <2>;
+				input-sources = <&clk_none &pll1_q &pll3_q &clk_hsi48>;
+				#clock-cells = <1>;
+			};
+
+			/* SDMMC1SEL */
+			sdmmc1sel: sdmmc1sel@6 {
+				compatible = "st,stm32-cm-mux";
+				reg = <6>;
+				width = <1>;
+				input-sources = <&pll1_q &pll2_r>;
+				#clock-cells = <1>;
+			};
+
+			/* SDMMC2SEL */
+			sdmmc2sel: sdmmc2sel@7 {
+				compatible = "st,stm32-cm-mux";
+				reg = <7>;
+				width = <1>;
+				input-sources = <&pll1_q &pll2_r>;
+				#clock-cells = <1>;
+			};
+
+			/* I2C1SEL */
+			i2c1sel: i2c1sel@10 {
+				compatible = "st,stm32-cm-mux";
+				reg = <16>;
+				width = <2>;
+				input-sources = <&pclk1 &pll3_r &clk_hsi &clk_csi>;
+				#clock-cells = <1>;
+			};
+
+			/* I2C2SEL */
+			i2c2sel: i2c2sel@12 {
+				compatible = "st,stm32-cm-mux";
+				reg = <18>;
+				width = <2>;
+				input-sources = <&pclk1 &pll3_r &clk_hsi &clk_csi>;
+				#clock-cells = <1>;
+			};
+
+			/* I2C3SEL */
+			i2c3sel: i2c3sel@14 {
+				compatible = "st,stm32-cm-mux";
+				reg = <20>;
+				width = <2>;
+				input-sources = <&pclk3 &pll3_r &clk_hsi &clk_csi>;
+				#clock-cells = <1>;
+			};
+
+			/* I2C4SEL */
+			i2c4sel: i2c4sel@16 {
+				compatible = "st,stm32-cm-mux";
+				reg = <22>;
+				width = <2>;
+				input-sources = <&pclk3 &pll3_r &clk_hsi &clk_csi>;
+				#clock-cells = <1>;
+			};
+
+			/* I3C1SEL */
+			i3c1sel: i3c1sel@18 {
+				compatible = "st,stm32-cm-mux";
+				reg = <24>;
+				width = <2>;
+				input-sources = <&pclk1 &pll3_r &clk_hsi &clk_none>;
+				#clock-cells = <1>;
+			};
+		};
+
+		/* RCC_CCIPR5 */
+		rcc_ccipr5: ccipr5@44020ce8 {
+			compatible = "st,stm32-cm-reg";
+			reg = <0x44020ce8 0x4>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			/* ADCDACSEL */
+			adcdacsel: adcdacsel@0 {
+				compatible = "st,stm32-cm-mux";
+				reg = <0>;
+				width = <3>;
+				input-sources = <&hclk &sys_ck &pll2_r &clk_hse &clk_hsi &clk_csi>;
+				#clock-cells = <1>;
+			};
+
+			/* DACSEL */
+			dacsel: dacsel@3 {
+				compatible = "st,stm32-cm-mux";
+				reg = <3>;
+				width = <1>;
+				input-sources = <&clk_lse &clk_lsi>;
+				#clock-cells = <1>;
+			};
+
+			/* RNGSEL */
+			rngsel: rngsel@4 {
+				compatible = "st,stm32-cm-mux";
+				reg = <4>;
+				width = <2>;
+				input-sources = <&clk_hsi48 &pll1_q &clk_lse &clk_lsi>;
+				#clock-cells = <1>;
+			};
+
+			/* CECSEL */
+			cecsel: cecsel@6 {
+				compatible = "st,stm32-cm-mux";
+				reg = <6>;
+				width = <2>;
+				input-sources = <&clk_lse &clk_lsi &csi_div122 &clk_none>;
+				#clock-cells = <1>;
+			};
+
+			/* FDCANSEL */
+			fdcansel: fdcansel@8 {
+				compatible = "st,stm32-cm-mux";
+				reg = <8>;
+				width = <2>;
+				input-sources = <&clk_hse &pll1_q &pll2_q &clk_none>;
+				#clock-cells = <1>;
+			};
+
+			/* SAI1SEL */
+			sai1sel: sai1sel@10 {
+				compatible = "st,stm32-cm-mux";
+				reg = <16>;
+				width = <3>;
+				input-sources = <&pll1_q &pll2_p &pll3_p &audioclk &per_ck>;
+				#clock-cells = <1>;
+			};
+
+			/* SAI2SEL */
+			sai2sel: sai2sel@13 {
+				compatible = "st,stm32-cm-mux";
+				reg = <19>;
+				width = <3>;
+				input-sources = <&pll1_q &pll2_p &pll3_p &audioclk &per_ck>;
+				#clock-cells = <1>;
+			};
+
+			/* CKPERSEL */
+			per_ck: ckpersel@1e {
+				compatible = "st,stm32-cm-mux";
+				reg = <30>;
+				width = <2>;
+				input-sources = <&clk_hsi &clk_csi &clk_hse &clk_none>;
+				#clock-cells = <1>;
+			};
+		};
+	};
+};
+
+&rcc {
+	compatible = "st,stm32-cm-rcc";
+	/delete-property/ clocks-controller;
+	/delete-property/ #clock-cells;
+};
+
+/* Peripheral clocks: bus clock enable, then kernel clock if any */
+
+&backup_sram {
+	clocks = <&ahb1 28>;
+};
+
+&exti {
+	clocks = <&apb3 1>;
+};
+
+&gpioa {
+	clocks = <&ahb2 0>;
+};
+
+&gpiob {
+	clocks = <&ahb2 1>;
+};
+
+&gpioc {
+	clocks = <&ahb2 2>;
+};
+
+&gpiod {
+	clocks = <&ahb2 3>;
+};
+
+&gpioh {
+	clocks = <&ahb2 7>;
+};
+
+&lptim1 {
+	clocks = <&apb3 11>;
+};
+
+&lptim2 {
+	clocks = <&apb1h 5>;
+};
+
+&usart1 {
+	clocks = <&apb2 14>;
+};
+
+&usart2 {
+	clocks = <&apb1l 17>;
+};
+
+&usart3 {
+	clocks = <&apb1l 18>;
+};
+
+&lpuart1 {
+	clocks = <&apb3 6>;
+};
+
+&wwdg {
+	clocks = <&apb1l 11>;
+};
+
+&dac1 {
+	clocks = <&ahb2 11>;
+};
+
+&adc1 {
+	clocks = <&ahb2 10>,
+		 <&adcdacsel STM32_ADCDAC_SRC_HCLK>;
+};
+
+&rtc {
+	clocks = <&apb3 21>;
+};
+
+&timers1 {
+	clocks = <&apb2 11>,
+		 <&timpclk2>;
+};
+
+&timers2 {
+	clocks = <&apb1l 0>,
+		 <&timpclk1>;
+};
+
+&timers3 {
+	clocks = <&apb1l 1>,
+		 <&timpclk1>;
+};
+
+&timers6 {
+	clocks = <&apb1l 4>,
+		 <&timpclk1>;
+};
+
+&timers7 {
+	clocks = <&apb1l 5>,
+		 <&timpclk1>;
+};
+
+&i2c1 {
+	clocks = <&apb1l 21>;
+};
+
+&i2c2 {
+	clocks = <&apb1l 22>;
+};
+
+&i3c1 {
+	clocks = <&apb1l 23>;
+};
+
+&i3c2 {
+	clocks = <&apb3 9>;
+};
+
+&spi1 {
+	clocks = <&apb2 12>,
+		 <&spi1sel STM32_SPI123_SRC_PLL1Q>;
+};
+
+&spi2 {
+	clocks = <&apb1l 14>,
+		 <&spi2sel STM32_SPI123_SRC_PLL1Q>;
+};
+
+&spi3 {
+	clocks = <&apb1l 15>,
+		 <&spi3sel STM32_SPI123_SRC_PLL1Q>;
+};
+
+&fdcan1 {
+	clocks = <&apb1h 9>,
+		 <&fdcansel STM32_FDCAN_SRC_HSE>;
+};
+
+&hash {
+	clocks = <&ahb2 17>;
+};
+
+&rng {
+	clocks = <&ahb2 18>;
+};
+
+&gpdma1 {
+	clocks = <&ahb1 0>;
+};
+
+&gpdma2 {
+	clocks = <&ahb1 1>;
+};
+
+&i2s1 {
+	clocks = <&apb2 12>,
+		 <&spi1sel STM32_SPI123_SRC_PLL1Q>;
+};
+
+&i2s2 {
+	clocks = <&apb1l 14>,
+		 <&spi2sel STM32_SPI123_SRC_PLL1Q>;
+};
+
+&i2s3 {
+	clocks = <&apb1l 15>,
+		 <&spi3sel STM32_SPI123_SRC_PLL1Q>;
+};
+
+&usb {
+	clocks = <&apb2 24>,
+		 <&usbsel STM32_USB_SRC_HSI48>;
+};
+
+&ucpd1 {
+	clocks = <&apb1h 23>;
+};
+
+&digi_die_temp {
+	clocks = <&apb1h 3>;
+};
+
+&crc {
+	clocks = <&ahb1 12>;
+};
