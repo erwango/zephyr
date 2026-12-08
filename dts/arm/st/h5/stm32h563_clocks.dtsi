@@ -7,8 +7,8 @@
 #include <st/h5/stm32h562_clocks.dtsi>
 
 &sdmmc2 {
-	clocks = <&ahb4 12>,
-		 <&sdmmc2sel STM32_SDMMC_SRC_PLL1Q>;
+	clocks = <&ahb4 12>;
+	kernel-clocks = <&sdmmc2sel STM32_SDMMC_SRC_PLL1Q>;
 };
 
 &mac {
@@ -19,6 +19,6 @@
 };
 
 &fdcan2 {
-	clocks = <&apb1h 9>,
-		 <&fdcansel STM32_FDCAN_SRC_HSE>;
+	clocks = <&apb1h 9>;
+	kernel-clocks = <&fdcansel STM32_FDCAN_SRC_HSE>;
 };

@@ -869,8 +869,9 @@
 };
 
 &adc1 {
-	clocks = <&ahb2 10>,
-		 <&adcdacsel STM32_ADCDAC_SRC_HCLK>;
+	/delete-property/ clock-names;
+	clocks = <&ahb2 10>;
+	kernel-clocks = <&adcdacsel STM32_ADCDAC_SRC_HCLK>;
 };
 
 &rtc {
@@ -878,28 +879,28 @@
 };
 
 &timers1 {
-	clocks = <&apb2 11>,
-		 <&timpclk2>;
+	clocks = <&apb2 11>;
+	kernel-clocks = <&timpclk2>;
 };
 
 &timers2 {
-	clocks = <&apb1l 0>,
-		 <&timpclk1>;
+	clocks = <&apb1l 0>;
+	kernel-clocks = <&timpclk1>;
 };
 
 &timers3 {
-	clocks = <&apb1l 1>,
-		 <&timpclk1>;
+	clocks = <&apb1l 1>;
+	kernel-clocks = <&timpclk1>;
 };
 
 &timers6 {
-	clocks = <&apb1l 4>,
-		 <&timpclk1>;
+	clocks = <&apb1l 4>;
+	kernel-clocks = <&timpclk1>;
 };
 
 &timers7 {
-	clocks = <&apb1l 5>,
-		 <&timpclk1>;
+	clocks = <&apb1l 5>;
+	kernel-clocks = <&timpclk1>;
 };
 
 &i2c1 {
@@ -919,23 +920,23 @@
 };
 
 &spi1 {
-	clocks = <&apb2 12>,
-		 <&spi1sel STM32_SPI123_SRC_PLL1Q>;
+	clocks = <&apb2 12>;
+	kernel-clocks = <&spi1sel STM32_SPI123_SRC_PLL1Q>;
 };
 
 &spi2 {
-	clocks = <&apb1l 14>,
-		 <&spi2sel STM32_SPI123_SRC_PLL1Q>;
+	clocks = <&apb1l 14>;
+	kernel-clocks = <&spi2sel STM32_SPI123_SRC_PLL1Q>;
 };
 
 &spi3 {
-	clocks = <&apb1l 15>,
-		 <&spi3sel STM32_SPI123_SRC_PLL1Q>;
+	clocks = <&apb1l 15>;
+	kernel-clocks = <&spi3sel STM32_SPI123_SRC_PLL1Q>;
 };
 
 &fdcan1 {
-	clocks = <&apb1h 9>,
-		 <&fdcansel STM32_FDCAN_SRC_HSE>;
+	clocks = <&apb1h 9>;
+	kernel-clocks = <&fdcansel STM32_FDCAN_SRC_HSE>;
 };
 
 &hash {
@@ -955,23 +956,23 @@
 };
 
 &i2s1 {
-	clocks = <&apb2 12>,
-		 <&spi1sel STM32_SPI123_SRC_PLL1Q>;
+	clocks = <&apb2 12>;
+	kernel-clocks = <&spi1sel STM32_SPI123_SRC_PLL1Q>;
 };
 
 &i2s2 {
-	clocks = <&apb1l 14>,
-		 <&spi2sel STM32_SPI123_SRC_PLL1Q>;
+	clocks = <&apb1l 14>;
+	kernel-clocks = <&spi2sel STM32_SPI123_SRC_PLL1Q>;
 };
 
 &i2s3 {
-	clocks = <&apb1l 15>,
-		 <&spi3sel STM32_SPI123_SRC_PLL1Q>;
+	clocks = <&apb1l 15>;
+	kernel-clocks = <&spi3sel STM32_SPI123_SRC_PLL1Q>;
 };
 
 &usb {
-	clocks = <&apb2 24>,
-		 <&usbsel STM32_USB_SRC_HSI48>;
+	clocks = <&apb2 24>;
+	kernel-clocks = <&usbsel STM32_USB_SRC_HSI48>;
 };
 
 &ucpd1 {

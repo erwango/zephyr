@@ -39,13 +39,14 @@
 };
 
 &sai1 {
-	clocks = <&apb2 21>,
-		 <&sai1sel STM32_SAI_SRC_PLL1Q>;
+	/delete-property/ clock-names;
+	clocks = <&apb2 21>;
+	kernel-clocks = <&sai1sel STM32_SAI_SRC_PLL1Q>;
 };
 
 &sai2 {
-	clocks = <&apb2 22>,
-		 <&sai2sel STM32_SAI_SRC_PLL1Q>;
+	clocks = <&apb2 22>;
+	kernel-clocks = <&sai2sel STM32_SAI_SRC_PLL1Q>;
 };
 
 &uart4 {
@@ -105,63 +106,65 @@
 };
 
 &xspi1 {
-	clocks = <&ahb4 20>,
-		 <&octospi1sel STM32_OCTOSPI_SRC_PLL1Q>;
+	/delete-property/ clock-names;
+	clocks = <&ahb4 20>;
+	kernel-clocks = <&octospi1sel STM32_OCTOSPI_SRC_PLL1Q>;
 };
 
 &adc2 {
-	clocks = <&ahb2 10>,
-		 <&adcdacsel STM32_ADCDAC_SRC_HCLK>;
+	/delete-property/ clock-names;
+	clocks = <&ahb2 10>;
+	kernel-clocks = <&adcdacsel STM32_ADCDAC_SRC_HCLK>;
 };
 
 &timers4 {
-	clocks = <&apb1l 2>,
-		 <&timpclk1>;
+	clocks = <&apb1l 2>;
+	kernel-clocks = <&timpclk1>;
 };
 
 &timers5 {
-	clocks = <&apb1l 3>,
-		 <&timpclk1>;
+	clocks = <&apb1l 3>;
+	kernel-clocks = <&timpclk1>;
 };
 
 &timers8 {
-	clocks = <&apb2 13>,
-		 <&timpclk2>;
+	clocks = <&apb2 13>;
+	kernel-clocks = <&timpclk2>;
 };
 
 &timers12 {
-	clocks = <&apb1l 6>,
-		 <&timpclk1>;
+	clocks = <&apb1l 6>;
+	kernel-clocks = <&timpclk1>;
 };
 
 &timers13 {
-	clocks = <&apb1l 7>,
-		 <&timpclk1>;
+	clocks = <&apb1l 7>;
+	kernel-clocks = <&timpclk1>;
 };
 
 &timers14 {
-	clocks = <&apb1l 8>,
-		 <&timpclk1>;
+	clocks = <&apb1l 8>;
+	kernel-clocks = <&timpclk1>;
 };
 
 &timers15 {
-	clocks = <&apb2 16>,
-		 <&timpclk2>;
+	clocks = <&apb2 16>;
+	kernel-clocks = <&timpclk2>;
 };
 
 &timers16 {
-	clocks = <&apb2 17>,
-		 <&timpclk2>;
+	clocks = <&apb2 17>;
+	kernel-clocks = <&timpclk2>;
 };
 
 &timers17 {
-	clocks = <&apb2 18>,
-		 <&timpclk2>;
+	clocks = <&apb2 18>;
+	kernel-clocks = <&timpclk2>;
 };
 
 &sdmmc1 {
-	clocks = <&ahb4 11>,
-		 <&sdmmc1sel STM32_SDMMC_SRC_PLL1Q>;
+	clocks = <&ahb4 11>;
+	kernel-clocks = <&sdmmc1sel STM32_SDMMC_SRC_PLL1Q>;
 };
 
 &fmc {
