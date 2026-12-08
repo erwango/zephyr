@@ -6,6 +6,7 @@
  */
 
 #include <st/h5/stm32h563Xi.dtsi>
+#include <st/h5/stm32h563_clocks.dtsi>
 #include <st/h5/stm32h563zitx-pinctrl.dtsi>
 #include "arduino_r3_connector.dtsi"
 #include "st_morpho_connector.dtsi"
@@ -67,35 +68,11 @@
 
 &clk_hse {
 	clock-frequency = <DT_FREQ_M(8)>; /* STLink 8MHz clock */
-	hse-bypass;
-	status = "okay";
-};
-
-&clk_hsi48 {
+	bypass;
 	status = "okay";
 };
 
 &clk_lse {
-	status = "okay";
-};
-
-&pll {
-	div-m = <2>;
-	mul-n = <120>;
-	div-p = <2>;
-	div-q = <4>;
-	div-r = <2>;
-	clocks = <&clk_hse>;
-	status = "okay";
-};
-
-&pll2 {
-	div-m = <2>;
-	mul-n = <120>;
-	div-p = <2>;
-	div-q = <3>;
-	div-r = <2>;
-	clocks = <&clk_hse>;
 	status = "okay";
 };
 
@@ -115,12 +92,11 @@
 };
 
 &rcc {
-	clocks = <&pll>;
-	clock-frequency = <DT_FREQ_M(240)>;
-	ahb-prescaler = <1>;
-	apb1-prescaler = <2>;
-	apb2-prescaler = <1>;
-	apb3-prescaler = <2>;
+	/*                 SRC               M  N    FRACN P  Q  R */
+	clocks = <&pll1    STM32_PLL_SRC_HSE 2  120  0     2  4  2>,	/* P 240, Q 120, R 240 MHz */
+		 <&pll2    STM32_PLL_SRC_HSE 2  120  0     2  3  2>,	/* P 240, Q 160, R 240 MHz */
+	/*                 SW                    HPRE PPRE1 PPRE2 PPRE3 */
+		 <&sysclk  STM32_SYSCLK_SRC_PLL1 1    2     1     2>;	/* 240 MHz */
 };
 
 &lpuart1 {
@@ -156,8 +132,7 @@
 };
 
 &rtc {
-	clocks = <&rcc STM32_CLOCK(APB3, 21)>,
-		 <&rcc STM32_SRC_LSE RTC_SEL(1)>;
+	clocks = <&apb3 21>, <&rtcsel STM32_RTC_SRC_LSE>;
 	status = "okay";
 };
 
@@ -211,8 +186,7 @@
 &fdcan1 {
 	pinctrl-0 = <&fdcan1_rx_pd0 &fdcan1_tx_pd1>;
 	pinctrl-names = "default";
-	clocks = <&rcc STM32_CLOCK(APB1_2, 9)>,
-		 <&rcc STM32_SRC_PLL2_Q FDCAN_SEL(2)>;
+	clocks = <&apb1h 9>, <&fdcansel STM32_FDCAN_SRC_PLL2Q>;
 	clk-divider = <2>;
 	status = "okay";
 };
@@ -299,12 +273,7 @@ zephyr_udc0: &usb {
 	status = "okay";
 };
 
-&clk_lsi {
-	status = "okay";
-};
-
 &lptim4 {
-	clocks = <&rcc STM32_CLOCK(APB3, 13)>,
-		 <&rcc STM32_SRC_LSI LPTIM4_SEL(4)>;
+	clocks = <&apb3 13>, <&lptim4sel STM32_LPTIM_SRC_LSI>;
 	status = "okay";
 };
