@@ -1,0 +1,39 @@
+# Copyright (c) 2026 STMicroelectronics
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  STM32 Reset and Clock Control (RCC), clock management variant.
+
+  The RCC clock tree is described by the clock nodes found under the
+  "/clocks" node. This node only carries the system level clock
+  configuration, applied once at boot: the configuration of each PLL and of
+  the system clock block, given as phandles to these nodes followed by their
+  configuration cells.
+
+  Example (STM32H5, 8 MHz HSE, 240 MHz system clock):
+
+    &rcc {
+            clocks = <&pll1 STM32_PLL_SRC_HSE 2 120 0 2 4 2>,
+                     <&sysclk STM32_SYSCLK_SRC_PLL1 1 2 1 2>;
+    };
+
+  Peripherals reference the clock nodes directly in their own "clocks"
+  property: first the bus clock enable, then the kernel clock source if any.
+
+    &usart3 {
+            clocks = <&apb1l 18>, <&usart3sel STM32_USART_SRC_PLL2Q>;
+    };
+
+compatible: "st,stm32-cm-rcc"
+
+include: base.yaml
+
+properties:
+  reg:
+    required: true
+
+  clocks:
+    description: |
+      System level clock configuration: PLLs, system clock and bus
+      prescalers, HSI divider. Each entry is a clock node phandle followed
+      by the configuration cells defined by the binding of that node.

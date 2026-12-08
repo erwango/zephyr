@@ -1,0 +1,54 @@
+# Copyright (c) 2026 STMicroelectronics
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  STM32 oscillator (HSE, LSE, CSI, HSI48, LSI...). Child of an
+  "st,stm32-cm-reg" node describing the RCC register holding its enable bit.
+
+  The oscillator is enabled when a clock configuration in use selects it.
+  External oscillators (HSE, LSE) are disabled by default in the SoC
+  devicetree: boards enable them and provide their frequency and bypass
+  setting.
+
+compatible: "st,stm32-cm-osc"
+
+include: [clock-node.yaml]
+
+properties:
+  reg:
+    required: true
+    description: Position of the oscillator enable bit (e.g. HSEON).
+
+  ready-bit:
+    type: int
+    required: true
+    description: Position of the oscillator ready flag (e.g. HSERDY).
+
+  clock-frequency:
+    type: int
+    required: true
+    description: Oscillator frequency, in Hz.
+
+  bypass-bit:
+    type: int
+    description: Position of the oscillator bypass bit (e.g. HSEBYP).
+
+  bypass:
+    type: boolean
+    description: |
+      Oscillator is bypassed by an external clock signal. Requires
+      bypass-bit.
+
+  drive-offset:
+    type: int
+    description: Position of the oscillator drive capability field (e.g. LSEDRV).
+
+  driving-capability:
+    type: int
+    enum: [0, 1, 2, 3]
+    description: |
+      Oscillator drive capability, written to the field at drive-offset.
+      0: lowest drive, 3: highest drive.
+
+  "#clock-cells":
+    const: 0

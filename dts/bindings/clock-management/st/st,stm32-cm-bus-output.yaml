@@ -1,0 +1,28 @@
+# Copyright (c) 2026 STMicroelectronics
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  STM32 system or bus clock output (SYSCLK, HCLK, PCLKx, TIMPCLKx). Child of
+  the system clock node. The source and prescalers are configured through
+  the cells of the parent node.
+
+compatible: "st,stm32-cm-bus-output"
+
+include: [clock-node.yaml]
+
+properties:
+  bus:
+    type: string
+    required: true
+    enum:
+      - "sysclk"
+      - "hclk"
+      - "pclk1"
+      - "pclk2"
+      - "pclk3"
+      - "timpclk1"
+      - "timpclk2"
+    description: Clock described by this node.
+
+  "#clock-cells":
+    const: 0

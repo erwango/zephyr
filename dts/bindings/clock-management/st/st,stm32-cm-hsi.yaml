@@ -1,0 +1,40 @@
+# Copyright (c) 2026 STMicroelectronics
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  STM32 HSI oscillator with output divider. Child of an "st,stm32-cm-reg"
+  node describing the RCC register holding its enable bit and divider.
+
+  Accepts one cell: the HSI division factor (1, 2, 4 or 8). The divider is
+  configured from the "clocks" property of the RCC node, e.g. <&clk_hsi 1>.
+  When not configured, the reset value of the divider applies.
+
+compatible: "st,stm32-cm-hsi"
+
+include: [clock-node.yaml]
+
+properties:
+  reg:
+    required: true
+    description: Position of the HSION bit.
+
+  ready-bit:
+    type: int
+    required: true
+    description: Position of the HSIRDY flag.
+
+  div-offset:
+    type: int
+    required: true
+    description: Position of the HSIDIV field.
+
+  clock-frequency:
+    type: int
+    required: true
+    description: Undivided HSI frequency, in Hz.
+
+  "#clock-cells":
+    const: 1
+
+clock-cells:
+  - div

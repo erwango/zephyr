@@ -1,0 +1,52 @@
+# Copyright (c) 2026 STMicroelectronics
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  STM32H5 system clock and bus prescalers.
+
+  Accepts five cells, configuring the system clock at once:
+    [0] sw:    system clock source, index in input-sources
+               (STM32_SYSCLK_SRC_HSI/CSI/HSE/PLL1)
+    [1] hpre:  AHB prescaler (1, 2, 4, 8, 16, 64, 128, 256, 512)
+    [2] ppre1: APB1 prescaler (1, 2, 4, 8, 16)
+    [3] ppre2: APB2 prescaler (1, 2, 4, 8, 16)
+    [4] ppre3: APB3 prescaler (1, 2, 4, 8, 16)
+
+  Voltage scaling and flash latency are derived from the resulting
+  frequencies and applied in the required order.
+
+  The system and bus clocks are described by "st,stm32-cm-bus-output" child
+  nodes.
+
+  Example, configured from the RCC node:
+
+    &rcc {
+            clocks = <&sysclk STM32_SYSCLK_SRC_PLL1 1 2 1 2>;
+    };
+
+compatible: "st,stm32h5-cm-sysclk"
+
+include: [clock-node.yaml]
+
+properties:
+  reg:
+    required: true
+    description: |
+      System clock registers:
+        [0] RCC_CFGR2 (HPRE, PPREx)
+        [1] RCC_CFGR1 (SW)
+
+  input-sources:
+    type: phandles
+    required: true
+    description: System clock sources, in SW field order.
+
+  "#clock-cells":
+    const: 5
+
+clock-cells:
+  - sw
+  - hpre
+  - ppre1
+  - ppre2
+  - ppre3

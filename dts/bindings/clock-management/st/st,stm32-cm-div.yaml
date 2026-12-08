@@ -1,0 +1,34 @@
+# Copyright (c) 2026 STMicroelectronics
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  STM32 integer clock divider (e.g. RTCPRE). Child of an "st,stm32-cm-reg"
+  node describing the RCC register holding the field. The field value is
+  the division factor.
+
+  Accepts one cell: the division factor.
+
+compatible: "st,stm32-cm-div"
+
+include: [clock-node.yaml]
+
+properties:
+  reg:
+    required: true
+    description: Position of the divider field in the parent register.
+
+  width:
+    type: int
+    required: true
+    description: Width of the divider field, in bits.
+
+  input:
+    type: phandle
+    required: true
+    description: Divided clock.
+
+  "#clock-cells":
+    const: 1
+
+clock-cells:
+  - div

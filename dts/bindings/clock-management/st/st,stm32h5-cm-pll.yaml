@@ -1,0 +1,67 @@
+# Copyright (c) 2026 STMicroelectronics
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  STM32H5 PLL (PLL1, PLL2, PLL3).
+
+  Accepts seven cells, configuring the whole PLL at once:
+    [0] src:   reference clock, index in input-sources
+               (STM32_PLL_SRC_NONE/HSI/CSI/HSE)
+    [1] m:     reference clock divider (1-63)
+    [2] n:     VCO multiplication factor (4-512)
+    [3] fracn: VCO fractional part (0-8191), 0 disables fractional mode
+    [4] p:     P output divider (1-128, even for PLL1), 0 disables the output
+    [5] q:     Q output divider (1-128), 0 disables the output
+    [6] r:     R output divider (1-128), 0 disables the output
+
+    f(VCO) = f(src) / m * (n + fracn / 8192)
+    f(P/Q/R) = f(VCO) / p, q or r
+
+  The input frequency range (PLLxRGE) and VCO range (PLLxVCOSEL) are derived
+  from the configuration.
+
+  The P, Q and R outputs are described by "st,stm32-cm-pll-output" child
+  nodes, which clock consumers and multiplexers reference.
+
+  Example, configured from the RCC node (8 MHz HSE, VCO 480 MHz,
+  P = 240 MHz, Q = 120 MHz, R = 240 MHz):
+
+    &rcc {
+            clocks = <&pll1 STM32_PLL_SRC_HSE 2 120 0 2 4 2>;
+    };
+
+compatible: "st,stm32h5-cm-pll"
+
+include: [clock-node.yaml]
+
+properties:
+  reg:
+    required: true
+    description: |
+      PLL registers:
+        [0] RCC_PLLxCFGR
+        [1] RCC_PLLxDIVR
+        [2] RCC_PLLxFRACR
+
+  enable-bit:
+    type: int
+    required: true
+    description: |
+      Position of the PLLxON bit in RCC_CR. The PLLxRDY flag is the next bit.
+
+  input-sources:
+    type: phandles
+    required: true
+    description: Reference clocks, in PLLxSRC field order.
+
+  "#clock-cells":
+    const: 7
+
+clock-cells:
+  - src
+  - m
+  - n
+  - fracn
+  - p
+  - q
+  - r

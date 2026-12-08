@@ -1,0 +1,144 @@
+/*
+ * Copyright (c) 2026 STMicroelectronics
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#ifndef ZEPHYR_INCLUDE_DT_BINDINGS_CLOCK_MANAGEMENT_STM32H5_CLOCKS_H_
+#define ZEPHYR_INCLUDE_DT_BINDINGS_CLOCK_MANAGEMENT_STM32H5_CLOCKS_H_
+
+/**
+ * @file
+ * @brief STM32H5 clock source selection values.
+ *
+ * Each value is the index of a source in the input-sources property of the
+ * matching clock node in stm32h5_clocks.dtsi, which is also the value of
+ * the selection field in RCC registers (RM0481).
+ */
+
+/** PLLxSRC: &pll1, &pll2, &pll3 */
+#define STM32_PLL_SRC_NONE 0
+#define STM32_PLL_SRC_HSI  1
+#define STM32_PLL_SRC_CSI  2
+#define STM32_PLL_SRC_HSE  3
+
+/** SW: &sysclk */
+#define STM32_SYSCLK_SRC_HSI  0
+#define STM32_SYSCLK_SRC_CSI  1
+#define STM32_SYSCLK_SRC_HSE  2
+#define STM32_SYSCLK_SRC_PLL1 3
+
+/** USARTxSEL, UARTxSEL, LPUART1SEL */
+#define STM32_USART_SRC_PCLK  0
+#define STM32_USART_SRC_PLL2Q 1
+#define STM32_USART_SRC_PLL3Q 2
+#define STM32_USART_SRC_HSI   3
+#define STM32_USART_SRC_CSI   4
+#define STM32_USART_SRC_LSE   5
+
+/** LPTIMxSEL */
+#define STM32_LPTIM_SRC_PCLK  0
+#define STM32_LPTIM_SRC_PLL2P 1
+#define STM32_LPTIM_SRC_PLL3R 2
+#define STM32_LPTIM_SRC_LSE   3
+#define STM32_LPTIM_SRC_LSI   4
+#define STM32_LPTIM_SRC_PER   5
+
+/** SPI1SEL, SPI2SEL, SPI3SEL */
+#define STM32_SPI123_SRC_PLL1Q    0
+#define STM32_SPI123_SRC_PLL2P    1
+#define STM32_SPI123_SRC_PLL3P    2
+#define STM32_SPI123_SRC_AUDIOCLK 3
+#define STM32_SPI123_SRC_PER      4
+
+/** SPI4SEL, SPI5SEL, SPI6SEL */
+#define STM32_SPI456_SRC_PCLK  0
+#define STM32_SPI456_SRC_PLL2Q 1
+#define STM32_SPI456_SRC_PLL3Q 2
+#define STM32_SPI456_SRC_HSI   3
+#define STM32_SPI456_SRC_CSI   4
+#define STM32_SPI456_SRC_HSE   5
+
+/** OCTOSPISEL */
+#define STM32_OCTOSPI_SRC_HCLK  0
+#define STM32_OCTOSPI_SRC_PLL1Q 1
+#define STM32_OCTOSPI_SRC_PLL2R 2
+#define STM32_OCTOSPI_SRC_PER   3
+
+/** SYSTICKSEL */
+#define STM32_SYSTICK_SRC_HCLK_DIV8 0
+#define STM32_SYSTICK_SRC_LSI       1
+#define STM32_SYSTICK_SRC_LSE       2
+
+/** USBSEL */
+#define STM32_USB_SRC_NONE  0
+#define STM32_USB_SRC_PLL1Q 1
+#define STM32_USB_SRC_PLL3Q 2
+#define STM32_USB_SRC_HSI48 3
+
+/** SDMMC1SEL, SDMMC2SEL */
+#define STM32_SDMMC_SRC_PLL1Q 0
+#define STM32_SDMMC_SRC_PLL2R 1
+
+/** I2CxSEL */
+#define STM32_I2C_SRC_PCLK  0
+#define STM32_I2C_SRC_PLL3R 1
+#define STM32_I2C_SRC_HSI   2
+#define STM32_I2C_SRC_CSI   3
+
+/** I3C1SEL */
+#define STM32_I3C_SRC_PCLK  0
+#define STM32_I3C_SRC_PLL3R 1
+#define STM32_I3C_SRC_HSI   2
+#define STM32_I3C_SRC_NONE  3
+
+/** ADCDACSEL */
+#define STM32_ADCDAC_SRC_HCLK   0
+#define STM32_ADCDAC_SRC_SYSCLK 1
+#define STM32_ADCDAC_SRC_PLL2R  2
+#define STM32_ADCDAC_SRC_HSE    3
+#define STM32_ADCDAC_SRC_HSI    4
+#define STM32_ADCDAC_SRC_CSI    5
+
+/** DACSEL (DAC sample and hold clock) */
+#define STM32_DAC_SRC_LSE 0
+#define STM32_DAC_SRC_LSI 1
+
+/** RNGSEL */
+#define STM32_RNG_SRC_HSI48 0
+#define STM32_RNG_SRC_PLL1Q 1
+#define STM32_RNG_SRC_LSE   2
+#define STM32_RNG_SRC_LSI   3
+
+/** CECSEL */
+#define STM32_CEC_SRC_LSE        0
+#define STM32_CEC_SRC_LSI        1
+#define STM32_CEC_SRC_CSI_DIV122 2
+#define STM32_CEC_SRC_NONE       3
+
+/** FDCANSEL */
+#define STM32_FDCAN_SRC_HSE   0
+#define STM32_FDCAN_SRC_PLL1Q 1
+#define STM32_FDCAN_SRC_PLL2Q 2
+#define STM32_FDCAN_SRC_NONE  3
+
+/** SAI1SEL, SAI2SEL */
+#define STM32_SAI_SRC_PLL1Q    0
+#define STM32_SAI_SRC_PLL2P    1
+#define STM32_SAI_SRC_PLL3P    2
+#define STM32_SAI_SRC_AUDIOCLK 3
+#define STM32_SAI_SRC_PER      4
+
+/** CKPERSEL: &per_ck */
+#define STM32_PER_SRC_HSI  0
+#define STM32_PER_SRC_CSI  1
+#define STM32_PER_SRC_HSE  2
+#define STM32_PER_SRC_NONE 3
+
+/** RTCSEL */
+#define STM32_RTC_SRC_NONE    0
+#define STM32_RTC_SRC_LSE     1
+#define STM32_RTC_SRC_LSI     2
+#define STM32_RTC_SRC_HSE_DIV 3
+
+#endif /* ZEPHYR_INCLUDE_DT_BINDINGS_CLOCK_MANAGEMENT_STM32H5_CLOCKS_H_ */

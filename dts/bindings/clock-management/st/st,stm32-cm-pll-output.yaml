@@ -1,0 +1,23 @@
+# Copyright (c) 2026 STMicroelectronics
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  STM32 PLL output (P, Q or R). Child of a PLL node. The output divider and
+  enable are configured through the cells of the parent PLL node.
+
+compatible: "st,stm32-cm-pll-output"
+
+include: [clock-node.yaml]
+
+properties:
+  pll-output:
+    type: string
+    required: true
+    enum:
+      - "p"
+      - "q"
+      - "r"
+    description: PLL output described by this node.
+
+  "#clock-cells":
+    const: 0

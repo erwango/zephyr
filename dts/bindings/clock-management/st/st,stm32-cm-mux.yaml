@@ -1,0 +1,39 @@
+# Copyright (c) 2026 STMicroelectronics
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  STM32 clock multiplexer (e.g. USART1SEL, RTCSEL). Child of an
+  "st,stm32-cm-reg" node describing the RCC register holding the field.
+
+  Accepts one cell: the index of the selected source in input-sources, which
+  is the value written to the field. Series headers in
+  zephyr/dt-bindings/clock-management/ name these values, e.g.:
+
+    &usart3 {
+            clocks = <&apb1l 18>, <&usart3sel STM32_USART_SRC_HSI>;
+    };
+
+compatible: "st,stm32-cm-mux"
+
+include: [clock-node.yaml]
+
+properties:
+  reg:
+    required: true
+    description: Position of the selection field in the parent register.
+
+  width:
+    type: int
+    required: true
+    description: Width of the selection field, in bits.
+
+  input-sources:
+    type: phandles
+    required: true
+    description: Selectable sources, in field value order.
+
+  "#clock-cells":
+    const: 1
+
+clock-cells:
+  - sel

@@ -1,0 +1,32 @@
+# Copyright (c) 2026 STMicroelectronics
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  STM32 bus clock enable register (RCC_AHBxENR, RCC_APBxENR).
+
+  One node describes a whole enable register. Accepts one cell: the position
+  of the peripheral enable bit in that register. Several peripherals
+  reference the same node with different bits, e.g.:
+
+    &usart3 { clocks = <&apb1l 18>; };
+    &spi2 { clocks = <&apb1l 14>, ...; };
+
+compatible: "st,stm32-cm-gate-bank"
+
+include: [clock-node.yaml]
+
+properties:
+  reg:
+    required: true
+    description: Bus clock enable register.
+
+  input:
+    type: phandle
+    required: true
+    description: Bus clock gated by the bits of this register.
+
+  "#clock-cells":
+    const: 1
+
+clock-cells:
+  - bit
