@@ -13,7 +13,7 @@ description: |
 
 compatible: "st,stm32-dma"
 
-include: dma-controller.yaml
+include: [dma-controller.yaml, "st,stm32-cm-kernel-clock.yaml"]
 
 properties:
   reg:

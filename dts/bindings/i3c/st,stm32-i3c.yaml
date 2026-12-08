@@ -6,7 +6,11 @@ description: STM32H5 I3C controller
 
 compatible: "st,stm32-i3c"
 
-include: [i3c-controller.yaml, pinctrl-device.yaml, reset-device.yaml]
+include:
+  - i3c-controller.yaml
+  - pinctrl-device.yaml
+  - reset-device.yaml
+  - st,stm32-cm-kernel-clock.yaml
 
 properties:
   reg:

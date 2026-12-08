@@ -5,7 +5,7 @@ description: STM32 Digital Temperature Sensor.
 
 compatible: "st,stm32-digi-temp"
 
-include: [sensor-device.yaml, base.yaml]
+include: [sensor-device.yaml, base.yaml, "st,stm32-cm-kernel-clock.yaml"]
 
 properties:
   reg:

@@ -9,7 +9,7 @@ description: |
 
 compatible: "st,stm32-hash"
 
-include: [base.yaml, reset-device.yaml]
+include: [base.yaml, reset-device.yaml, "st,stm32-cm-kernel-clock.yaml"]
 
 properties:
   reg:

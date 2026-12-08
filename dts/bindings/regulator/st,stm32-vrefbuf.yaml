@@ -9,6 +9,7 @@ include:
   - name: base.yaml
   - name: reset-device.yaml
   - name: nvmem-consumer.yaml
+  - name: st,stm32-cm-kernel-clock.yaml
   - name: regulator.yaml
     property-allowlist:
       - regulator-name

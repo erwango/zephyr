@@ -2,7 +2,7 @@ description: STM32 External Interrupt Controller
 
 compatible: "st,stm32-exti"
 
-include: [base.yaml, interrupt-controller.yaml]
+include: [base.yaml, interrupt-controller.yaml, "st,stm32-cm-kernel-clock.yaml"]
 
 properties:
   reg:
